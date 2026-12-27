@@ -20,6 +20,8 @@ public class TeleOP extends OpMode {
     private static final double max_dist = 50;
     // min / max distances for shooting
     private static final double shooter_rpm = 5000;
+    // goBILDA 6000 RPM Yellow Jacket (1:1), encoder ticks per motor revolution
+    private static final double shooter_ticks_per_rev = 28;
 
     private Follower follower;
     private DcMotorEx shooter;
@@ -34,7 +36,7 @@ public class TeleOP extends OpMode {
 //        shooter = hardwareMap.get(DcMotorEx.class, "shooter");
 //        shooter.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
 //        shooter.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
-//        shooter.setVelocityPIDFCoefficients(100, 1, 1, 1);
+//        shooter.setVelocityPIDFCoefficients(10, 0, 0, 11.7); // starting point, needs tuning
 //
 //        intake = hardwareMap.get(DcMotor.class, "intake");
 //        intake.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
@@ -58,7 +60,7 @@ public class TeleOP extends OpMode {
 
     @Override
     public void loop() {
-//        shooter.setVelocity(shooter_rpm * 4 / 5);
+//        shooter.setVelocity(shooter_rpm * shooter_ticks_per_rev / 60);
 //
 //        Vector2D target_vector = target_pos.minus(follower.pose().toVector2D()).normalized();
 //        double target_angle = Math.atan2(
