@@ -19,30 +19,29 @@ import com.qualcomm.hardware.gobilda.GoBildaPinpointDriver;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
+import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
+
 public class Constants {
-    public static MecanumConfig driveConfig = new MecanumConfig(
-            c -> {
-                c.frontLeftName.set("left_front");
-                c.backLeftName.set("left_back");
-                c.frontRightName.set("right_front");
-                c.backRightName.set("right_back");
-
-                c.frontLeftDirection.set(Direction.REVERSE);
-                c.backLeftDirection.set(Direction.REVERSE);
-                c.frontRightDirection.set(Direction.FORWARD);
-                c.backRightDirection.set(Direction.FORWARD);
-            }
-    );
-
-    public static TwoWheelConfig localizerConfig = new TwoWheelConfig(
-            c -> {
-                c.imuName.set("pinpoint");
-                c.xPodOffset.set(2.187);
-                c.yPodOffset.set(-4.572);
-                c.xPodDirection.set(1.0);
-                c.yPodDirection.set(1.0);
-            }
-    );
+    public static MecanumConfig driveConfig = new MecanumConfig(c -> {
+        c.frontLeftName.set("lb");
+        c.frontRightName.set("rf");
+        c.backLeftName.set("lf");
+        c.backRightName.set("rb");
+        c.frontLeftDirection.set(DcMotorSimple.Direction.REVERSE);
+        c.frontRightDirection.set(DcMotorSimple.Direction.FORWARD);
+        c.backLeftDirection.set(DcMotorSimple.Direction.REVERSE);
+        c.backRightDirection.set(DcMotorSimple.Direction.FORWARD);
+    });
+    public static PinpointConfig localizerConfig = new PinpointConfig(c -> {
+        c.name.set("pinpoint");
+        c.podType.set(GoBildaPinpointDriver.GoBildaOdometryPods.goBILDA_4_BAR_POD);
+        c.xPodOffset.set(-5.364944010714506);
+        c.yPodOffset.set(0.6809575740160757);
+        c.xPodDirection.set(GoBildaPinpointDriver.EncoderDirection.REVERSED);
+        c.yPodDirection.set(GoBildaPinpointDriver.EncoderDirection.REVERSED);
+        c.globalDistanceUnit.set(DistanceUnit.INCH);
+        c.offsetUnits.set(DistanceUnit.INCH);
+    });
 
     public static ForesightConfig foresightConfig = new ForesightConfig(
             c -> {
@@ -72,9 +71,9 @@ public class Constants {
 
     public static Follower create(HardwareMap h) {
         return new Follower(
-                new TwoWheelLocalizer(h, localizerConfig),
+                new PinpointLocalizer(h, localizerConfig),
                 new Mecanum(h, driveConfig),
-                new Foresight(foresightConfig)
+                null
         );
     }
 }
