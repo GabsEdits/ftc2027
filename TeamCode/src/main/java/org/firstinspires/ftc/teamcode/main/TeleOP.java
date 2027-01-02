@@ -1,101 +1,77 @@
 package org.firstinspires.ftc.teamcode.main;
-import com.pedropathing.follower.Follower;
-import com.pedropathing.follower.ManualDrive;
-import com.pedropathing.math.Vector;
-import com.pedropathing.math.Vector2D;
+
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
-import com.qualcomm.robotcore.hardware.DcMotorController;
-import com.qualcomm.robotcore.hardware.DcMotorEx;
-import com.qualcomm.robotcore.hardware.Servo;
 
-import org.firstinspires.ftc.teamcode.pedro.Constants;
-
-@TeleOp(name="TeleOP", group="Iterative OpMode")
+@TeleOp(name = "TeleOP", group = "Drive")
 public class TeleOP extends OpMode {
-    private static final Vector2D target_pos = Vector2D.cartesian(0, 70.75);
-    //target pos in inches relative to robot start pos
-    private static final double min_dist = 24;
-    private static final double max_dist = 50;
-    // min / max distances for shooting
-    private static final double shooter_rpm = 5000;
-    // goBILDA 6000 RPM Yellow Jacket (1:1), encoder ticks per motor revolution
-    private static final double shooter_ticks_per_rev = 28;
+    private static final double DEADZONE = 0.10;
 
-    private Follower follower;
-    private DcMotorEx shooter;
-    private DcMotor intake;
-    private Servo hood;
-    private Servo turret;
-    private DcMotor transfer;
-    private DcMotorEx iris;
+    private DcMotor frontLeft, frontRight, backLeft, backRight;
+    private boolean enabled;
 
     @Override
     public void init() {
-//        shooter = hardwareMap.get(DcMotorEx.class, "shooter");
-//        shooter.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
-//        shooter.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
-//        shooter.setVelocityPIDFCoefficients(10, 0, 0, 11.7); // starting point, needs tuning
-//
-//        intake = hardwareMap.get(DcMotor.class, "intake");
-//        intake.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
-//        intake.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
-//
-//        transfer = hardwareMap.get(DcMotor.class, "transfer");
-//        transfer.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
-//        transfer.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
-//
-//        iris = hardwareMap.get(DcMotorEx.class, "iris");
-//        iris.setMode(DcMotor.RunMode.RUN_TO_POSITION);
-//        iris.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
-//        iris.setPositionPIDFCoefficients(100);
-//        iris.setTargetPositionTolerance(2);
-//
-//        hood = hardwareMap.get(Servo.class, "hood");
-//        turret = hardwareMap.get(Servo.class, "turret");
+        frontLeft = driveMotor("lf", DcMotor.Direction.REVERSE);
+        frontRight = driveMotor("rf", DcMotor.Direction.FORWARD);
+        backLeft = driveMotor("lb", DcMotor.Direction.REVERSE);
+        backRight = driveMotor("rb", DcMotor.Direction.FORWARD);
+        telemetry.addLine("Center sticks, then hold left bumper to drive. Release to stop.");
+    }
 
-        follower = Constants.create(hardwareMap);
+    private DcMotor driveMotor(String name, DcMotor.Direction direction) {
+        DcMotor motor = hardwareMap.get(DcMotor.class, name);
+        motor.setPower(0);
+        motor.setDirection(direction);
+        motor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+        motor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+        return motor;
+    }
+
+    private static double axis(double value) {
+        if (Math.abs(value) <= DEADZONE) return 0;
+        return Math.copySign((Math.abs(value) - DEADZONE) / (1 - DEADZONE), value);
     }
 
     @Override
     public void loop() {
-//        shooter.setVelocity(shooter_rpm * shooter_ticks_per_rev / 60);
-//
-//        Vector2D target_vector = target_pos.minus(follower.pose().toVector2D()).normalized();
-//        double target_angle = Math.atan2(
-//                target_vector.det(Vector2D.polar(1, follower.pose().heading())),
-//                target_vector.dot(Vector2D.polar(1, follower.pose().heading()))
-//        );
-//
-//        turret.setPosition(target_angle / Math.PI / 2 + 0.5);
-//
-//        double target_dist = follower.pose().toVector2D().distance(target_pos);
-//        hood.setPosition(Math.pow((target_dist - min_dist) / (max_dist - min_dist), 1.5));
-//
-//        if(gamepad1.left_bumper) intake.setPower(1);
-//        else intake.setPower(0);
-//        if( gamepad1.right_bumper &&
-//            min_dist <= target_dist &&
-//            target_dist <= max_dist) transfer.setPower(1);
-//        else transfer.setPower(0);
-//
-//        if(gamepad1.right_trigger_pressed  &&
-//                min_dist <= target_dist &&
-//                target_dist <= max_dist) iris.setTargetPosition(10);
-//        else iris.setTargetPosition(0);
+        double forward = axis(-gamepad1.left_stick_y);
+        double right = axis(gamepad1.left_stick_x);
+        double turn = axis(gamepad1.right_stick_x);
 
-        Vector2D drive = Vector2D.cartesian(-gamepad1.left_stick_x, -gamepad1.left_stick_y);
-        if (drive.distance(Vector2D.zero()) < 0.08) drive = Vector2D.zero();
-        follower.manual(
-                drive.y(),
-                drive.x(),
-                -gamepad1.right_stick_x
-        );
-        follower.update();
+        // Require neutral sticks before enabling or re-enabling drive.
+        if (!gamepad1.left_bumper) {
+            enabled = false;
+        } else if (forward == 0 && right == 0 && turn == 0) {
+            enabled = true;
+        }
 
-        telemetry.addData("xpos", follower.pose().x());
-        telemetry.addData("ypos", follower.pose().y());
-        telemetry.addData("heading", follower.pose().heading());
+        if (enabled) {
+            double scale = Math.max(1, Math.abs(forward) + Math.abs(right) + Math.abs(turn));
+            setDrive((forward + right + turn) / scale, (forward - right - turn) / scale,
+                     (forward - right + turn) / scale, (forward + right - turn) / scale);
+        } else {
+            setDrive(0, 0, 0, 0);
+        }
+
+        telemetry.addData("Drive", enabled ? "Enabled" : "Center sticks and hold left bumper");
+        telemetry.addData("Raw forward / right / turn", "%.3f / %.3f / %.3f",
+                -gamepad1.left_stick_y, gamepad1.left_stick_x, gamepad1.right_stick_x);
+        telemetry.addData("Front L / R", "%.2f / %.2f", frontLeft.getPower(), frontRight.getPower());
+        telemetry.addData("Back L / R", "%.2f / %.2f", backLeft.getPower(), backRight.getPower());
+    }
+
+    private void setDrive(double fl, double fr, double bl, double br) {
+        frontLeft.setPower(fl);
+        frontRight.setPower(fr);
+        backLeft.setPower(bl);
+        backRight.setPower(br);
+    }
+
+    @Override
+    public void stop() {
+        enabled = false;
+        setDrive(0, 0, 0, 0);
     }
 }
