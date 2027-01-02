@@ -23,9 +23,9 @@ import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 
 public class Constants {
     public static MecanumConfig driveConfig = new MecanumConfig(c -> {
-        c.frontLeftName.set("lb");
+        c.frontLeftName.set("lf");
         c.frontRightName.set("rf");
-        c.backLeftName.set("lf");
+        c.backLeftName.set("lb");
         c.backRightName.set("rb");
         c.frontLeftDirection.set(DcMotorSimple.Direction.REVERSE);
         c.frontRightDirection.set(DcMotorSimple.Direction.FORWARD);

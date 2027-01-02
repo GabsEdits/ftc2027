@@ -86,11 +86,11 @@ public class TeleOP extends OpMode {
 //        else iris.setTargetPosition(0);
 
         Vector2D drive = Vector2D.cartesian(-gamepad1.left_stick_x, -gamepad1.left_stick_y);
-        if(drive.distance(Vector2D.zero()) < 0.6) drive = Vector2D.zero();
+        if (drive.distance(Vector2D.zero()) < 0.08) drive = Vector2D.zero();
         follower.manual(
-                drive.y() * 0.3,
-                drive.x() * 0.3,
-                -gamepad1.right_stick_x * 0.3
+                drive.y(),
+                drive.x(),
+                -gamepad1.right_stick_x
         );
         follower.update();
 
