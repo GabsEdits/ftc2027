@@ -17,7 +17,7 @@ public class TeleOP extends OpMode {
         frontRight = driveMotor("rf", DcMotor.Direction.FORWARD);
         backLeft = driveMotor("lb", DcMotor.Direction.REVERSE);
         backRight = driveMotor("rb", DcMotor.Direction.FORWARD);
-        telemetry.addLine("Center sticks, then hold left bumper to drive. Release to stop.");
+        telemetry.addLine(instructions());
     }
 
     private DcMotor driveMotor(String name, DcMotor.Direction direction) {
@@ -40,26 +40,33 @@ public class TeleOP extends OpMode {
         double right = axis(gamepad1.left_stick_x);
         double turn = axis(gamepad1.right_stick_x);
 
-        // Require neutral sticks before enabling or re-enabling drive.
+        drive(forward, right, turn);
+
+        telemetry.addData("Raw forward / right / turn", "%.3f / %.3f / %.3f",
+                -gamepad1.left_stick_y, gamepad1.left_stick_x, gamepad1.right_stick_x);
+        telemetry.addData("Front L / R", "%.2f / %.2f", frontLeft.getPower(), frontRight.getPower());
+        telemetry.addData("Back L / R", "%.2f / %.2f", backLeft.getPower(), backRight.getPower());
+    }
+
+    protected String instructions() {
+        return "Center sticks, then hold left bumper to drive. Release to stop.";
+    }
+
+    protected void drive(double forward, double right, double turn) {
         if (!gamepad1.left_bumper) {
             enabled = false;
         } else if (forward == 0 && right == 0 && turn == 0) {
             enabled = true;
         }
 
-        if (enabled) {
-            double scale = Math.max(1, Math.abs(forward) + Math.abs(right) + Math.abs(turn));
-            setDrive((forward + right + turn) / scale, (forward - right - turn) / scale,
-                     (forward - right + turn) / scale, (forward + right - turn) / scale);
-        } else {
-            setDrive(0, 0, 0, 0);
-        }
-
+        mix(forward, right, turn, enabled ? 1 : 0);
         telemetry.addData("Drive", enabled ? "Enabled" : "Center sticks and hold left bumper");
-        telemetry.addData("Raw forward / right / turn", "%.3f / %.3f / %.3f",
-                -gamepad1.left_stick_y, gamepad1.left_stick_x, gamepad1.right_stick_x);
-        telemetry.addData("Front L / R", "%.2f / %.2f", frontLeft.getPower(), frontRight.getPower());
-        telemetry.addData("Back L / R", "%.2f / %.2f", backLeft.getPower(), backRight.getPower());
+    }
+
+    protected void mix(double forward, double right, double turn, double power) {
+        double scale = power / Math.max(1, Math.abs(forward) + Math.abs(right) + Math.abs(turn));
+        setDrive((forward + right + turn) * scale, (forward - right - turn) * scale,
+                 (forward - right + turn) * scale, (forward + right - turn) * scale);
     }
 
     private void setDrive(double fl, double fr, double bl, double br) {
